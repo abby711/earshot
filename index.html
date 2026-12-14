@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Earshot: Free Speech to Text in Your Browser, No Upload</title>
+  <meta name="description" content="Free, private speech to text. Transcribe audio, video and voice recordings with Whisper AI running in your browser, then edit and export TXT, SRT or VTT subtitles. No upload, no sign-up.">
+  <link rel="canonical" href="https://abby711.github.io/earshot/">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="abby711">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f7f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1414" media="(prefers-color-scheme: dark)">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Earshot">
+  <meta property="og:title" content="Earshot: free speech to text that runs in your browser">
+  <meta property="og:description" content="Transcribe audio and video with Whisper AI on your own device. Edit, click to replay, export subtitles. Free, private, nothing uploaded.">
+  <meta property="og:url" content="https://abby711.github.io/earshot/">
+  <meta property="og:image" content="https://abby711.github.io/earshot/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Earshot: free speech to text that runs in your browser">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Earshot: free speech to text that runs in your browser">
+  <meta name="twitter:description" content="Transcribe audio and video with Whisper AI on your own device. Free, private, nothing uploaded.">
+  <meta name="twitter:image" content="https://abby711.github.io/earshot/og-image.png">
+  <meta name="twitter:image:alt" content="Earshot: free speech to text that runs in your browser">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Earshot",
+    "url": "https://abby711.github.io/earshot/",
+    "description": "Free, private speech to text. Transcribe audio, video and voice recordings with Whisper AI running in your browser, then edit and export TXT, SRT, VTT or JSON.",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Any (modern web browser)",
+    "browserRequirements": "Requires JavaScript and WebAssembly. WebGPU makes it much faster.",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "image": "https://abby711.github.io/earshot/og-image.png",
+    "featureList": [
+      "Transcribe MP3, WAV, M4A, OGG, WebM, MP4 and MOV files",
+      "Record from the microphone",
+      "Runs on your device: nothing is uploaded",
+      "Automatic language detection or pick from 99 languages",
+      "Translate speech to English",
+      "Clickable timestamps and editable text",
+      "Export TXT, SRT, VTT and JSON"
+    ],
+    "author": { "@type": "Person", "name": "abby711", "url": "https://github.com/abby711" },
+    "isPartOf": { "@type": "WebSite", "name": "Abbozle", "url": "https://abby711.github.io/abbozle/" }
+  }
+  </script>
+
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800&family=Zilla+Slab:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="./" aria-label="Earshot, home">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          <rect width="64" height="64" rx="15" fill="currentColor"/>
+          <g fill="#fff">
+            <rect x="12" y="25" width="5" height="14" rx="2.5"/>
+            <rect x="21" y="18" width="5" height="28" rx="2.5"/>
+            <rect x="30" y="23" width="5" height="18" rx="2.5"/>
+            <rect x="40" y="22" width="13" height="4.5" rx="2.25" opacity=".95"/>
+            <rect x="40" y="30" width="13" height="4.5" rx="2.25" opacity=".8"/>
+            <rect x="40" y="38" width="8" height="4.5" rx="2.25" opacity=".65"/>
+          </g>
+        </svg>
+        <span class="brand-name">Earshot</span>
+      </a>
+      <button type="button" class="mode-badge" id="modeBadge" data-mode="checking" aria-describedby="modeHelp">
+        <span class="mode-dot" aria-hidden="true"></span>
+        <span class="mode-label" id="modeLabel">Checking your device</span>
+        <span class="mode-sub" id="modeSub"></span>
+      </button>
+      <span class="sr-only" id="modeHelp">Shows whether the speech model runs on your graphics card or on the CPU. Activate for details.</span>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="hero" id="hero">
+      <p class="eyebrow">Free speech to text <span aria-hidden="true">·</span> nothing uploaded</p>
+      <h1>Turn speech into text, right in your browser.</h1>
+      <p class="lede">Transcribe interviews, lectures, voice notes and videos with Whisper AI running on your own device. Fix any word, click a line to hear it again, and export subtitles. No account, no upload, no limits.</p>
+    </section>
+
+    <!-- Start -->
+    <section class="card start" id="startCard" aria-labelledby="startTitle">
+      <div class="dropzone" id="dropzone">
+        <div class="drop-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" focusable="false"><path d="M8 30v-12M15 36V12M22 30V18M29 26v-4" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M33 34h8M33 27h8M33 20h5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" opacity=".55"/></svg>
+        </div>
+        <h2 class="drop-title" id="startTitle">Drop an audio or video file</h2>
+        <p class="drop-sub">MP3, WAV, M4A, OGG, WebM, MP4 or MOV. It stays on your device.</p>
+        <div class="start-actions">
+          <button type="button" class="btn btn-primary" id="chooseBtn">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 16V4m0 0-4.5 4.5M12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Choose a file
+          </button>
+          <button type="button" class="btn btn-secondary" id="recordBtn">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Record
+          </button>
+          <button type="button" class="btn btn-ghost" id="sampleBtn">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+            Try a sample
+          </button>
+        </div>
+        <p class="start-error" id="startError" role="alert" hidden></p>
+        <input type="file" id="fileInput" class="sr-only" tabindex="-1" aria-hidden="true"
+          accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.webm,.mp4,.m4v,.mov">
+      </div>
+
+      <div class="options-home" id="optionsHome">
+        <div class="options" id="options">
+          <fieldset class="opt opt-model">
+            <legend>Model</legend>
+            <div class="segmented model-choice">
+              <input type="radio" name="model" id="model-tiny" value="tiny">
+              <label for="model-tiny"><span class="choice-name">Tiny</span><span class="choice-meta" data-model-meta="tiny">Fastest</span></label>
+              <input type="radio" name="model" id="model-base" value="base" checked>
+              <label for="model-base"><span class="choice-name">Base</span><span class="choice-meta" data-model-meta="base">Balanced</span></label>
+              <input type="radio" name="model" id="model-small" value="small">
+              <label for="model-small"><span class="choice-name">Small</span><span class="choice-meta" data-model-meta="small">Most accurate</span></label>
+            </div>
+          </fieldset>
+          <div class="opt opt-lang">
+            <label class="opt-label" for="langSelect">Spoken language</label>
+            <div class="select-wrap">
+              <select id="langSelect">
+                <option value="auto">Detect automatically</option>
+              </select>
+            </div>
+          </div>
+          <fieldset class="opt opt-task">
+            <legend>Output</legend>
+            <div class="segmented task-choice">
+              <input type="radio" name="task" id="task-transcribe" value="transcribe" checked>
+              <label for="task-transcribe"><span class="choice-name">Same language</span></label>
+              <input type="radio" name="task" id="task-translate" value="translate">
+              <label for="task-translate"><span class="choice-name">English translation</span></label>
+            </div>
+          </fieldset>
+          <p class="opt-note" id="optNote">The speech model downloads once, then it's saved in your browser and works offline.</p>
+        </div>
+      </div>
+
+      <div class="last-strip" id="lastStrip" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4h7l4 4v12H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 12h5M10 15.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <p class="last-text">Your last transcript: <strong id="lastName"></strong> <span class="last-meta" id="lastMeta"></span></p>
+        <div class="last-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="lastOpen">Open</button>
+          <button type="button" class="btn btn-quiet btn-sm" id="lastClear">Clear</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recorder -->
+    <section class="card recorder" id="recorderCard" hidden aria-labelledby="recTitle" data-state="waiting">
+      <div class="rec-top">
+        <span class="rec-dot" aria-hidden="true"></span>
+        <h2 class="rec-title" id="recTitle">Allow the microphone</h2>
+        <span class="rec-time" id="recTime" aria-hidden="true">0:00</span>
+      </div>
+      <canvas class="rec-wave" id="recWave" aria-hidden="true"></canvas>
+      <p class="rec-hint" id="recHint">Your browser will ask for permission. The recording stays on this device.</p>
+      <div class="rec-actions">
+        <button type="button" class="btn btn-primary" id="recStop">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/></svg>
+          <span id="recStopLabel">Stop and transcribe</span>
+        </button>
+        <button type="button" class="btn btn-ghost" id="recDiscard">Cancel</button>
+      </div>
+    </section>
+
+    <!-- Session -->
+    <section class="session" id="session" hidden>
+      <div class="card status" id="statusCard" hidden>
+        <div class="status-row">
+          <span class="spinner" aria-hidden="true"></span>
+          <div class="status-text">
+            <h2 class="status-title" id="statusTitle">Getting ready</h2>
+            <p class="status-detail" id="statusDetail"></p>
+          </div>
+          <button type="button" class="btn btn-quiet btn-sm" id="cancelBtn">Cancel</button>
+        </div>
+        <div class="bar is-indeterminate" id="bar" role="progressbar" aria-labelledby="statusTitle" aria-valuemin="0" aria-valuemax="100">
+          <div class="bar-fill" id="barFill"></div>
+        </div>
+      </div>
+
+      <div class="card error-card" id="errorCard" hidden role="alert">
+        <div class="error-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5v5.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="16.5" r="1.3" fill="currentColor"/></svg>
+        </div>
+        <div class="error-body">
+          <h2 class="error-title" id="errorTitle">Something went wrong</h2>
+          <p class="error-text" id="errorText"></p>
+          <div class="error-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="retryBtn">Try again</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="startOverBtn">Choose another file</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="notice" id="notice" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v5.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.3" fill="currentColor"/></svg>
+        <p class="notice-text" id="noticeText" role="status"></p>
+        <button type="button" class="icon-btn" id="noticeClose" aria-label="Dismiss message">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <article class="card result" id="resultCard" aria-labelledby="resultName">
+        <header class="result-head">
+          <div class="result-title">
+            <h2 id="resultName" tabindex="-1">Transcript</h2>
+            <ul class="chips" id="resultMeta" aria-label="Details"></ul>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="newBtn">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            New transcription
+          </button>
+        </header>
+
+        <div class="player" id="player"></div>
+        <p class="player-note" id="playerNote" hidden></p>
+
+        <div class="toolbar" id="toolbar">
+          <div class="search" role="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input type="search" id="searchInput" placeholder="Search the transcript" aria-label="Search the transcript" autocomplete="off" spellcheck="false">
+            <span class="search-count" id="searchCount" aria-live="polite"></span>
+            <button type="button" class="icon-btn" id="searchPrev" aria-label="Previous match" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 15 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button type="button" class="icon-btn" id="searchNext" aria-label="Next match" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <div class="exports" role="group" aria-label="Copy or download the transcript">
+            <button type="button" class="btn btn-secondary btn-sm" id="copyBtn" data-tool>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="11" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              Copy
+            </button>
+            <button type="button" class="btn btn-quiet btn-sm" data-export="txt" data-tool aria-label="Download as plain text (TXT)">TXT</button>
+            <button type="button" class="btn btn-quiet btn-sm" data-export="srt" data-tool aria-label="Download subtitles (SRT)">SRT</button>
+            <button type="button" class="btn btn-quiet btn-sm" data-export="vtt" data-tool aria-label="Download subtitles (WebVTT)">VTT</button>
+            <button type="button" class="btn btn-quiet btn-sm" data-export="json" data-tool aria-label="Download as JSON">JSON</button>
+          </div>
+        </div>
+
+        <p class="hint" id="editHint">Click a time to play from there. Click any text to fix it; edits are kept in this browser.</p>
+
+        <ol class="transcript" id="transcript" aria-label="Transcript lines"></ol>
+        <ol class="transcript live" id="live" aria-hidden="true"></ol>
+
+        <div class="placeholder" id="placeholder">
+          <div class="skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
+          <p class="placeholder-title" id="placeholderTitle">Your transcript will appear here as it's written.</p>
+          <p class="placeholder-text" id="placeholderText">Long recordings are handled in 30-second pieces, so you can start reading before it's finished.</p>
+        </div>
+
+        <details class="rerun" id="rerun">
+          <summary>Transcribe again with different settings</summary>
+          <div class="rerun-body">
+            <div id="optionsRerun"></div>
+            <div class="rerun-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="rerunBtn">Transcribe again</button>
+              <span class="rerun-note" id="rerunNote"></span>
+            </div>
+          </div>
+        </details>
+
+        <footer class="result-foot">
+          <span class="saved-note" id="savedNote">Saved in this browser only.</span>
+          <button type="button" class="btn btn-quiet btn-sm btn-danger" id="clearBtn">Clear transcript</button>
+        </footer>
+      </article>
+    </section>
+
+    <section class="features" aria-labelledby="featuresTitle">
+      <h2 class="section-label" id="featuresTitle">How Earshot works</h2>
+      <div class="feature-grid">
+        <article class="feature">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="9.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          <h3>Private by design</h3>
+          <p>OpenAI's Whisper speech model runs inside this page, on your GPU when your browser supports WebGPU and on the CPU otherwise. Your audio is never uploaded, and there's no server.</p>
+        </article>
+        <article class="feature">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v10m0 0-4-4m4 4 4-4M5 17v1.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <h3>Download once, then offline</h3>
+          <p>The first time, your browser downloads the model (about 45 to 590 MB, depending on size and mode). It's kept in the browser's cache, so next time it starts in seconds, even without internet.</p>
+        </article>
+        <article class="feature">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m13.5 6.5 4 4" stroke="currentColor" stroke-width="1.8"/></svg>
+          <h3>Edit, replay, export</h3>
+          <p>Every line has a timestamp you can click to hear it again. Fix words in place, search, then copy the text or download TXT, SRT and VTT subtitles or JSON.</p>
+        </article>
+      </div>
+
+      <div class="faq">
+        <details>
+          <summary>How accurate is it?</summary>
+          <p>Clear speech in English and other widely spoken languages comes out well, especially with Base or Small. Noisy rooms, overlapping voices, music and strong accents make more mistakes, so give it a read before you share it. Small is the most accurate and the slowest.</p>
+        </details>
+        <details>
+          <summary>How long can the audio be?</summary>
+          <p>There's no limit in Earshot. Long files are split into 30-second pieces at natural pauses and transcribed one after another, and you can read along as it goes. An hour of audio takes a few minutes in Fast mode and much longer in Compatibility mode. Keep the tab open until it's done.</p>
+        </details>
+        <details>
+          <summary>What do Fast mode and Compatibility mode mean?</summary>
+          <p>Fast mode runs the model on your graphics card with WebGPU (recent Chrome, Edge and Safari). Where that isn't available, or if your GPU can't run the model, Earshot switches to Compatibility mode, which uses the CPU. The results are the same; Compatibility mode is just slower, so the Tiny model is a good pick there.</p>
+        </details>
+        <details>
+          <summary>Which languages does it understand?</summary>
+          <p>Whisper knows 99 languages. Earshot listens to the first stretch of speech to guess the language, or you can choose it yourself. "English translation" turns speech in any of those languages into English text.</p>
+        </details>
+        <details>
+          <summary>Where is my transcript saved?</summary>
+          <p>Only in this browser (localStorage), so a refresh doesn't lose it. The audio itself isn't stored: open the file again to play along. "Clear transcript" removes it.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="footer-lead">Runs entirely in your browser: your files never leave your device.</p>
+      <p class="footer-links">
+        <a href="https://abby711.github.io/abbozle/">Part of Abbozle · little apps by abby711</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://github.com/abby711/earshot">Source on GitHub</a>
+      </p>
+      <p class="credits">
+        Speech model: <a href="https://github.com/openai/whisper">Whisper</a> by OpenAI (MIT), ONNX weights from <a href="https://huggingface.co/onnx-community/whisper-base">onnx-community</a>.
+        Runs on <a href="https://github.com/huggingface/transformers.js">Transformers.js</a> (Apache-2.0) and <a href="https://onnxruntime.ai/">ONNX Runtime Web</a> (MIT).
+        Sample: John F. Kennedy's inaugural address, 1961 (public domain).
+      </p>
+    </div>
+  </footer>
+
+  <div class="drop-overlay" id="dropOverlay" hidden aria-hidden="true">
+    <div class="drop-overlay-inner">
+      <svg viewBox="0 0 24 24" focusable="false"><path d="M12 16V4m0 0-4.5 4.5M12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <p>Drop to transcribe</p>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <p class="sr-only" id="srStatus" aria-live="polite"></p>
+  <input type="file" id="attachInput" class="sr-only" tabindex="-1" aria-hidden="true"
+    accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.webm,.mp4,.m4v,.mov">
+
+  <noscript><p class="noscript">Earshot needs JavaScript: the speech model runs in your browser.</p></noscript>
+</body>
+</html>
